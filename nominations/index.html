@@ -9,6 +9,9 @@
     <title>R22VSK Nominācijas — organizatora panelis</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
     <link rel="stylesheet" href="style.css" />
+    <style>
+      html { scroll-padding-top: 4rem; }
+    </style>
   </head>
   <body>
     <div class="container py-4 py-lg-5">
@@ -24,7 +27,7 @@
       </section>
 
       <main id="app-view" class="d-none">
-        <header class="mb-4">
+        <header class="mb-3">
           <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <p class="eyebrow mb-1">Rīgas 22. vidusskolas nomināciju sistēma</p>
@@ -40,9 +43,17 @@
           </div>
         </header>
 
+        <nav class="sticky-top bg-white border rounded shadow-sm px-3 py-2 mb-4 d-flex flex-wrap gap-2 align-items-center">
+          <span class="small text-muted me-1">Pāriet uz:</span>
+          <a class="btn btn-sm btn-outline-secondary" href="#sec-voting">Balsošana</a>
+          <a class="btn btn-sm btn-outline-secondary" href="#sec-moderation">Apstiprināšana</a>
+          <a class="btn btn-sm btn-outline-secondary" href="#sec-results">Rezultāti pa klasēm</a>
+          <a class="btn btn-sm btn-outline-secondary" href="#sec-log">Žurnāls</a>
+        </nav>
+
         <div id="app-message" class="alert d-none" role="status"></div>
 
-        <section class="card shadow-sm mb-4 border-primary">
+        <section id="sec-voting" class="card shadow-sm mb-4 border-primary">
           <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
               <h2 class="h5 mb-1">Balsošana</h2>
@@ -96,15 +107,54 @@
               <div class="card-body"><div id="class-list" class="class-grid"></div></div>
             </section>
 
-            <section class="card shadow-sm mb-4">
-              <div class="card-header bg-white"><h2 class="h5 mb-0">Balsojumu pārskatīšana</h2></div>
+            <section id="sec-moderation" class="card shadow-sm mb-4">
+              <div class="card-header bg-white">
+                <h2 class="h5 mb-1">Apstiprināšana</h2>
+                <p class="small text-muted mb-0">Rezultātos tiek ieskaitīti tikai <strong>apstiprinātie</strong> ieraksti. Masveida apstiprināšana maina <strong>tikai</strong> ierakstus ar statusu «Gaida» — noraidītie netiek aiztikti, nekas netiek dzēsts.</p>
+              </div>
+              <div class="card-body border-bottom">
+                <div id="mod-summary" class="small mb-3"></div>
+                <div class="row g-2">
+                  <div class="col-sm-4">
+                    <label class="form-label small mb-1" for="mod-class">Klase</label>
+                    <select id="mod-class" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-sm-4">
+                    <label class="form-label small mb-1" for="mod-nomination">Nominācija</label>
+                    <select id="mod-nomination" class="form-select form-select-sm"></select>
+                  </div>
+                  <div class="col-sm-4">
+                    <label class="form-label small mb-1" for="mod-status">Statuss</label>
+                    <select id="mod-status" class="form-select form-select-sm">
+                      <option value="pending">Gaida</option>
+                      <option value="valid">Apstiprināts</option>
+                      <option value="rejected">Noraidīts</option>
+                      <option value="all">Visi</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  <button type="button" class="btn btn-success btn-sm" id="btn-confirm-selected">Apstiprināt atzīmētos (0)</button>
+                  <button type="button" class="btn btn-outline-success btn-sm" id="btn-confirm-filtered">Apstiprināt visus sarakstā (0)</button>
+                  <button type="button" class="btn btn-outline-success btn-sm" id="btn-confirm-all">Apstiprināt VISUS gaidošos (0)</button>
+                </div>
+                <div id="mod-progress" class="mt-3 d-none">
+                  <div class="progress" style="height: 1.1rem"><div class="progress-bar" role="progressbar" style="width: 0%"></div></div>
+                  <div class="small mt-1 qol-progress-text"></div>
+                </div>
+              </div>
               <div class="card-body p-0">
                 <div class="table-responsive">
                   <table class="table table-hover align-middle mb-0 submissions-table">
-                    <thead><tr><th>Klase</th><th>Nominācija</th><th>Skolēns</th><th>Balsoja</th><th>Vieta</th><th>Pamatojums</th><th>Statuss</th><th class="text-end">Darbības</th></tr></thead>
+                    <thead><tr>
+                      <th style="width:2rem"><input type="checkbox" class="form-check-input" id="mod-select-all" title="Atzīmēt visus sarakstā" /></th>
+                      <th>Klase</th><th>Nominācija</th><th>Skolēns</th><th>Balsoja</th><th>Vieta</th><th>Pamatojums</th><th>Statuss</th><th class="text-end">Darbības</th>
+                    </tr></thead>
                     <tbody id="submission-list"></tbody>
                   </table>
                 </div>
+                <div class="p-3 text-center d-none" id="mod-more-wrap"></div>
+                <div class="p-3 text-center"><button type="button" class="btn btn-outline-secondary btn-sm d-none" id="mod-more">Rādīt vēl</button></div>
               </div>
             </section>
 
@@ -125,23 +175,25 @@
           </div>
         </div>
 
-        <section class="card shadow-sm mt-4">
+        <section id="sec-results" class="card shadow-sm mt-4">
           <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <div><h2 class="h5 mb-0">Rezultāti pa klasēm</h2><p class="small text-muted mb-0">Vērtējumā ieskaita tikai apstiprinātos balsojumus (1. vieta = 3, 2. = 2, 3. = 1 punkts).</p></div>
+            <div>
+              <h2 class="h5 mb-0">Rezultāti pa klasēm</h2>
+              <p class="small text-muted mb-0">Izvēlies klasi. Punkti: 1. izvēle = 3, 2. = 2, 3. = 1. Vienāds punktu skaits = vienāda vieta («neizšķirts»).</p>
+            </div>
             <div class="d-flex gap-2 align-items-center">
               <label class="form-label small mb-0" for="result-filter-nomination">Nominācija</label>
               <select id="result-filter-nomination" class="form-select form-select-sm small-select"></select>
             </div>
           </div>
-          <div class="card-body p-0">
-            <div class="table-responsive"><table class="table table-hover align-middle mb-0 results-table">
-              <thead><tr><th>Klase</th><th>Nominācija</th><th>Vieta</th><th>Skolēns</th><th>Punkti</th><th>1. vieta</th><th>2. vieta</th><th>3. vieta</th></tr></thead>
-              <tbody id="results-list"></tbody>
-            </table></div>
+          <div class="card-body">
+            <div id="qol-results"></div>
+            <!-- kept only because app.js looks for this element; not shown -->
+            <table class="d-none"><tbody id="results-list"></tbody></table>
           </div>
         </section>
 
-        <section class="card shadow-sm mt-4">
+        <section id="sec-log" class="card shadow-sm mt-4">
           <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div><h2 class="h5 mb-0">Žurnāls</h2><p class="small text-muted mb-0">Katra izvēle ir atsevišķs ieraksts: kurš par ko un kurā nominācijā balsoja. Rāda pēdējos 1000 ierakstus.</p></div>
             <div class="d-flex gap-2 align-items-center">
@@ -165,7 +217,7 @@
     </div>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <script src="roster-import.js"></script>
-	<script src="app.js"></script>
-	<!--script src="qol.js"></script-->
+    <script src="app.js"></script>
+    <script src="qol.js"></script>
   </body>
 </html>
