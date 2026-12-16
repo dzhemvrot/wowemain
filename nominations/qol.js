@@ -273,6 +273,20 @@ function qolExport(cls) {
   ]);
 }
 
+// Export of the raw entries (every choice with its explanation), whatever its status.
+function qolExportEntries(list, filename) {
+  if (!list.length) { showMessage('Nav ierakstu eksportēšanai.', 'warning'); return; }
+  const sorted = [...list].sort((a, b) =>
+    byClassName(a.className, b.className) ||
+    String(a.nominationTitle).localeCompare(String(b.nominationTitle), 'lv') ||
+    String(a.nominee).localeCompare(String(b.nominee), 'lv') ||
+    Number(a.rank) - Number(b.rank));
+  downloadCsv(filename, [
+    ['Klase', 'Nominācija', 'Skolēns', 'Izvēle', 'Pamatojums', 'Statuss', 'Balsoja (konts)'],
+    ...sorted.map((e) => [e.className, e.nominationTitle, e.nominee, e.rank, e.reason, statusText(e.status), e.voter || '']),
+  ]);
+}
+
 function qolGoto(cls, scroll) {
   qol.resClass = cls || '__overview__';
   renderResults();
@@ -303,6 +317,11 @@ function qolInit() {
     bulkConfirm(() => qolPending(qolFiltered()), 'visi pašreizējā sarakstā'));
   $('#btn-confirm-all').addEventListener('click', () =>
     bulkConfirm(() => qolPending(state.submissions), 'VISI gaidošie visās klasēs'));
+
+  const expAll = $('#btn-export-entries-all');
+  if (expAll) expAll.addEventListener('click', () => qolExportEntries(state.submissions, 'visi-ieraksti-ar-pamatojumiem.csv'));
+  const expList = $('#btn-export-entries-filtered');
+  if (expList) expList.addEventListener('click', () => qolExportEntries(qolFiltered(), 'ieraksti-pasreizejais-saraksts.csv'));
 
   const res = document.getElementById('qol-results');
   res.addEventListener('click', (e) => {
