@@ -113,6 +113,7 @@ const FOOTER_HTML = `
   <div class="container text-center text-muted small">
     <p class="mb-1" data-key="footer-author">Page author: Timurs Besarabs, 2025–2026</p>
     <p class="mb-1" data-key="footer-license">All material on this domain, including subdomains, is licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" class="text-reset">CC BY-SA 4.0</a>, unless stated otherwise.</p>
+    <p class="mb-1">путин хуйло</p>
     <p class="mb-0" data-key="footer-contact">Contact e-mail: <a href="mailto:tbesarabs@gmail.com" class="text-reset">tbesarabs@gmail.com</a></p>
   </div>
 </footer>`;
